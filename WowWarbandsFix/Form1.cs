@@ -1,3 +1,5 @@
+using WowWarbandsFix.Common;
+
 namespace WowWarbandsFix
 {
     public partial class Form1 : Form
@@ -109,8 +111,57 @@ namespace WowWarbandsFix
                 MessageBox.Show("""请选择以"_retail_\Wow.exe"结尾的魔兽主程序路径，该路径不合法""");
                 return;
             }
-            // 获取该文件对应的文件夹
-            
+
+            var handleFiles = FileHandler.HandleFiles(_selectedFilePath);
+            var directories = handleFiles.Select(x => new PathInfo { Text = GetShowName(x), Value = x }).ToList();
+            directories = directories.Where(x => x.Text != "SavedVariables").ToList();
+            if (directories.Count == 0)
+            {
+                MessageBox.Show("""请选择以"_retail_\Wow.exe"结尾的魔兽主程序路径，该路径下不存在WTF文件夹""");
+                return;
+            }
+
+            // 动态生成一个列表让用户选择，把这些 handleFiles 在 显示出来，后面还要用户自己勾选
+            var listBox = listBox1;
+            // 定义显示名称和实际内容
+            listBox.DisplayMember = "Text";
+            listBox.ValueMember = "Value";
+            listBox.DataSource =
+                new BindingSource(directories, null);
+            listBox.SelectionMode = SelectionMode.MultiSimple;
+
+            listBox.Show();
+        }
+
+        private string GetShowName(string s)
+        {
+            var fileName = Path.GetFileName(s);
+            if (fileName.Contains("#"))
+            {
+                // 把#前面的替换成 Wow
+                return fileName.Replace(fileName.Split('#')[0], "Wow");
+            }
+
+            return fileName;
+        }
+
+        private void button1_Click_1(object sender, EventArgs e)
+        {
+            if (listBox1.Items.Count == 0)
+            {
+                button2_Click(null, null);
+                return;
+            }
+
+            if (listBox1.SelectedItems.Count == 0)
+            {
+                MessageBox.Show("""请选择要处理的账号，可以全选、多选""");
+                return;
+            }
+
+            var listBox1SelectedItems = listBox1.SelectedItems.Cast<PathInfo>().ToList();
+            FileHandler.SortList(listBox1SelectedItems);
+         
         }
 
         private enum ValidResultEnum
@@ -118,6 +169,12 @@ namespace WowWarbandsFix
             Error = 0,
             Success = 1,
             Judge = 2,
+        }
+
+        public class PathInfo
+        {
+            public string Text { get; set; }
+            public string Value { get; set; }
         }
     }
 }
