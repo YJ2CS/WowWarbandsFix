@@ -1,3 +1,5 @@
+using System.Text.Json;
+using WowWarbandsFix.Base;
 using WowWarbandsFix.Common;
 
 namespace WowWarbandsFix
@@ -7,6 +9,35 @@ namespace WowWarbandsFix
         public Form1()
         {
             InitializeComponent();
+            ReadConfig();
+        }
+
+        private void ReadConfig()
+        {
+            // 从 运行目录下面的 appsettings.json 中读取配装
+            try
+            {
+                var readAllText = File.ReadAllText("appsettings.json");
+                var config = JsonSerializer.Deserialize<AppConfig>(readAllText);
+                if (config != null)
+                {
+                    txtFilePath.Text = config.FilePath;
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message + e.StackTrace);
+            }
+        }
+
+        private void WriteConfig()
+        {
+            var config = new AppConfig
+            {
+                FilePath = txtFilePath.Text
+            };
+            var json = JsonSerializer.Serialize(config);
+            File.WriteAllText("appsettings.json", json);
         }
 
         private string _selectedFilePath = string.Empty;
@@ -131,6 +162,8 @@ namespace WowWarbandsFix
             listBox.SelectionMode = SelectionMode.MultiSimple;
 
             listBox.Show();
+
+            WriteConfig();
         }
 
         private string GetShowName(string s)
@@ -161,7 +194,6 @@ namespace WowWarbandsFix
 
             var listBox1SelectedItems = listBox1.SelectedItems.Cast<PathInfo>().ToList();
             FileHandler.SortList(listBox1SelectedItems);
-         
         }
 
         private enum ValidResultEnum
@@ -169,12 +201,6 @@ namespace WowWarbandsFix
             Error = 0,
             Success = 1,
             Judge = 2,
-        }
-
-        public class PathInfo
-        {
-            public string Text { get; set; }
-            public string Value { get; set; }
         }
     }
 }

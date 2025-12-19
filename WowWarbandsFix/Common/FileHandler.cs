@@ -24,7 +24,7 @@ public static class FileHandler
         return accountFolders;
     }
 
-    public static void SortList(List<Form1.PathInfo> listBox1SelectedItems)
+    public static void SortList(List<PathInfo> listBox1SelectedItems)
     {
         foreach (var item in listBox1SelectedItems)
         {
